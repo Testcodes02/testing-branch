@@ -2,6 +2,17 @@ export type Priority = 'low' | 'medium' | 'high';
 export type Status = 'todo' | 'in_progress' | 'completed';
 export type Category = 'Work' | 'Personal' | 'Study' | 'Health' | 'Finance' | 'Other';
 
+export interface TaskTemplate {
+  id: string;
+  name: string;
+  title: string;
+  description?: string;
+  priority: Priority;
+  category: Category;
+  dueOffsetDays?: number;
+  createdAt: string;
+}
+
 export interface Task {
   id: string;
   title: string;

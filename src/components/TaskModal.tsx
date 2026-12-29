@@ -5,6 +5,7 @@ import type { Task, Priority, Category, Status } from '../types/task';
 interface TaskModalProps {
   isOpen: boolean;
   initialTask?: Task | null;
+  prefill?: Partial<Pick<Task, 'title' | 'description' | 'priority' | 'category' | 'dueDate'>>;
   onClose: () => void;
   onSubmit: (data: {
     title: string;
@@ -21,6 +22,7 @@ const CATEGORIES: Category[] = ['Work', 'Personal', 'Study', 'Health', 'Finance'
 export const TaskModal: React.FC<TaskModalProps> = ({
   isOpen,
   initialTask,
+  prefill,
   onClose,
   onSubmit
 }) => {
@@ -41,15 +43,15 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setStatus(initialTask.status);
       setDueDate(initialTask.dueDate || '');
     } else {
-      setTitle('');
-      setDescription('');
-      setPriority('medium');
-      setCategory('Work');
+      setTitle(prefill?.title || '');
+      setDescription(prefill?.description || '');
+      setPriority(prefill?.priority || 'medium');
+      setCategory(prefill?.category || 'Work');
       setStatus('todo');
-      setDueDate('');
+      setDueDate(prefill?.dueDate || '');
     }
     setError('');
-  }, [initialTask, isOpen]);
+  }, [initialTask, isOpen, prefill]);
 
   if (!isOpen) return null;
 

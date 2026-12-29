@@ -1,5 +1,9 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useTasks } from './hooks/useTasks';
+import { useTemplates } from './hooks/useTemplates';
+import { TemplateManager } from './components/TemplateManager';
+import type { TemplateFormValues } from './components/TemplateManager';
+import type { TaskTemplate } from './types/task';
 import { TaskMetrics } from './components/TaskMetrics';
 import { TaskFilterBar } from './components/TaskFilterBar';
 import { TaskItem } from './components/TaskItem';
@@ -32,6 +36,9 @@ export function App() {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const { templates, addTemplate, updateTemplate, deleteTemplate } = useTemplates();
+  const [templateToEdit, setTemplateToEdit] = useState<TaskTemplate | null>(null);
+  const [templatePrefill, setTemplatePrefill] = useState<Partial<Task> | undefined>();
 
   const [filters, setFilters] = useState<TaskFilterOptions>({
     status: 'all',
@@ -64,13 +71,36 @@ export function App() {
   };
 
   const handleOpenCreateModal = () => {
+    setTemplatePrefill(undefined);
     setEditingTask(null);
     setModalOpen(true);
   };
 
   const handleOpenEditModal = (task: Task) => {
+    setTemplatePrefill(undefined);
     setEditingTask(task);
     setModalOpen(true);
+  };
+
+  const handleSaveTemplate = (id: string | undefined, values: TemplateFormValues) => {
+    const saved = id ? updateTemplate(id, values) : addTemplate(values);
+    if (saved) addToast('success', id ? 'Template updated' : 'Template saved');
+    return saved;
+  };
+
+  const handleUseTemplate = (template: TaskTemplate) => {
+    const dueDate = template.dueOffsetDays === undefined ? undefined : (() => {
+      const date = new Date();
+      date.setDate(date.getDate() + template.dueOffsetDays!);
+      return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    })();
+    setEditingTask(null);
+    setTemplatePrefill({ title: template.title, description: template.description, priority: template.priority, category: template.category, dueDate });
+    setModalOpen(true);
+  };
+
+  const handleSaveTaskAsTemplate = (task: Task) => {
+    setTemplateToEdit({ id: '', name: task.title, title: task.title, description: task.description, priority: task.priority, category: task.category, dueOffsetDays: undefined, createdAt: '' });
   };
 
   const handleModalSubmit = (data: {
@@ -271,6 +301,7 @@ export function App() {
                 onStatusChange={handleStatusChange}
                 onEdit={handleOpenEditModal}
                 onDelete={handleDelete}
+                onSaveAsTemplate={handleSaveTaskAsTemplate}
               />
             ))}
           </div>
@@ -305,9 +336,20 @@ export function App() {
       </main>
 
       {/* Add / Edit Task Modal */}
+      <TemplateManager
+        key={templateToEdit?.id || templateToEdit?.title || 'templates'}
+        templates={templates}
+        onSave={handleSaveTemplate}
+        onDelete={id => { deleteTemplate(id); addToast('success', 'Template deleted'); }}
+        onUse={handleUseTemplate}
+        initialTemplate={templateToEdit}
+        onCloseForm={() => setTemplateToEdit(null)}
+      />
+
       <TaskModal
         isOpen={modalOpen}
         initialTask={editingTask}
+        prefill={templatePrefill}
         onClose={() => setModalOpen(false)}
         onSubmit={handleModalSubmit}
       />

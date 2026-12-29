@@ -6,7 +6,8 @@ import {
   Clock,
   Pencil,
   Trash2,
-  AlertCircle
+  AlertCircle,
+  Copy
 } from 'lucide-react';
 import type { Task, Status } from '../types/task';
 
@@ -16,6 +17,7 @@ interface TaskItemProps {
   onStatusChange: (id: string, status: Status) => void;
   onEdit: (task: Task) => void;
   onDelete: (id: string) => void;
+  onSaveAsTemplate: (task: Task) => void;
 }
 
 const PRIORITY_BADGES = {
@@ -38,7 +40,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   onToggleStatus,
   onStatusChange,
   onEdit,
-  onDelete
+  onDelete,
+  onSaveAsTemplate
 }) => {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const menuRef = React.useRef<HTMLDivElement>(null);
@@ -184,6 +187,15 @@ export const TaskItem: React.FC<TaskItemProps> = ({
             className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <Pencil className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onSaveAsTemplate(task)}
+            title="Save as template"
+            aria-label="Save as template"
+            className="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors cursor-pointer"
+          >
+            <Copy className="w-4 h-4" />
           </button>
           <button
             type="button"
